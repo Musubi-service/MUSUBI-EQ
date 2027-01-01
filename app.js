@@ -184,16 +184,20 @@
           L.marker(latlng, {
             icon: L.divIcon({
               className: "scale-pin",
-              html: '<span style="background:' + info[1] + '">' + info[0] + "</span>",
+              html: '<span style="background:' + info[1] + ';color:#fff;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.4)">' + info[0] + "</span>",
               iconSize: [30, 30], iconAnchor: [15, 15]
             })
           }).addTo(layer);
           bounds.push(latlng);
-          if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
         });
       });
     });
-    if (bounds.length) map.flyTo(bounds[0], Math.max(map.getZoom(), 7));
+    if (bounds.length) map.setView(bounds[0], 8);
+    setTimeout(function () { map.invalidateSize(); }, 300);
+    chain.then(function () {
+      map.invalidateSize();
+      if (bounds.length > 1) map.fitBounds(bounds, { padding: [36, 36], maxZoom: 10 });
+    });
   }
 
   function renderTsunami(items, quakes) {

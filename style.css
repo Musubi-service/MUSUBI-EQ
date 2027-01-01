@@ -117,3 +117,5 @@ main{flex:1;display:flex;min-height:0}
 main{flex-direction:column}
 #mapWrap{flex:0 0 52vh}
 @media(min-width:761px){main{flex-direction:row}#mapWrap{flex:1}#sidebar{flex:0 0 380px;border-left:1px solid #4a5057}}
+
+.leaflet-div-icon.scale-pin{background:transparent;border:0}

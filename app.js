@@ -21,6 +21,7 @@
   var listEl = document.getElementById("eqList");
   var updatedEl = document.getElementById("updated");
   var bannerEl = document.getElementById("tsunamiBanner");
+  var eewEl = document.getElementById("eewBanner");
   var tsunamiBox = document.getElementById("tsunamiBox");
   var tsunamiList = document.getElementById("tsunamiList");
   var selectedId = null;
@@ -136,12 +137,32 @@
     }
   }
 
+  function renderEEW(items) {
+    var now = Date.now();
+    var active = (items || []).filter(function (it) {
+      if (it.cancelled) return false;
+      var t = it.issue && it.issue.time ? new Date(it.issue.time.replace(/\//g, "-")).getTime() : 0;
+      return now - t < 3 * 60 * 1000;
+    })[0];
+    if (!active) { eewEl.hidden = true; return; }
+    var eq = active.earthquake || {};
+    var hypo = eq.hypocenter || {};
+    var maxTo = Math.max.apply(null, (active.areas || []).map(function (x) { return x.scaleTo || 0; }).concat([0]));
+    eewEl.hidden = false;
+    eewEl.textContent = "⚠ 緊急地震速報：" + (hypo.name || "震源不明") +
+      (hypo.magnitude > 0 ? " M" + hypo.magnitude : "") +
+      (maxTo ? "／予想最大震度 " + scaleInfo(maxTo)[0] : "") +
+      "　強い揺れに警戒してください";
+  }
+
   function load() {
     var q = fetch("https://api.p2pquake.net/v2/history?codes=551&limit=20").then(function (r) { return r.json(); });
     var t = fetch("https://api.p2pquake.net/v2/history?codes=552&limit=5").then(function (r) { return r.json(); }).catch(function () { return []; });
-    Promise.all([q, t]).then(function (res) {
+    var e = fetch("https://api.p2pquake.net/v2/history?codes=556&limit=3").then(function (r) { return r.json(); }).catch(function () { return []; });
+    Promise.all([q, t, e]).then(function (res) {
       renderQuakes(res[0]);
       renderTsunami(res[1], res[0]);
+      renderEEW(res[2]);
       lastFetch = Date.now();
       tickAge();
     }).catch(function () {

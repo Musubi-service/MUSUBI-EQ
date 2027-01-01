@@ -70,3 +70,5 @@ main{flex:1;display:flex;min-height:0}
 
 .leaflet-tile{filter:grayscale(1) brightness(.82) contrast(1.05)}
 #map .leaflet-tile-pane img{filter:grayscale(1) brightness(.85) contrast(1.05) !important}
+
+.eew-banner{background:#c0392b;color:#fff;font-weight:800;padding:12px 16px;font-size:15px;text-align:center;z-index:1000;animation:pulse 1s infinite}

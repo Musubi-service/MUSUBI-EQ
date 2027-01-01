@@ -28,8 +28,11 @@
   var lastFetch = null;
   function tickAge() {
     if (!lastFetch) { updatedEl.textContent = "読み込み中…"; return; }
-    var sec = Math.floor((Date.now() - lastFetch) / 1000);
-    updatedEl.textContent = sec === 0 ? "今の情報（1秒ごと更新）" : sec + "秒前の情報（1秒ごと更新）";
+    var d = new Date(lastFetch);
+    var hh = String(d.getHours()).padStart(2, "0");
+    var mm = String(d.getMinutes()).padStart(2, "0");
+    var ss = String(d.getSeconds()).padStart(2, "0");
+    updatedEl.textContent = hh + ":" + mm + ":" + ss + " の情報";
   }
   setInterval(tickAge, 250);
 

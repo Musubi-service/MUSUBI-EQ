@@ -135,8 +135,58 @@
       "</div>" +
       '<div class="detail-sec"><h3>各地の震度</h3><div class="detail-points">' + pointsHtml + "</div></div>" +
       (comment ? '<div class="detail-sec"><h3>コメント</h3><div class="detail-points">' + comment + "</div></div>" : "") +
+      '<button id="detailMapBtn" class="detail-map-btn" type="button">震度の地図を見る</button>' +
       '<p class="detail-note">データ：P2P地震情報（気象庁発表）。正式な情報は気象庁・自治体の発表を確認してください。</p>';
     detailOverlay.hidden = false;
+    document.getElementById("detailMapBtn").addEventListener("click", function () {
+      detailOverlay.hidden = true;
+      showScaleMap(it);
+    });
+  }
+  var geoCache = {};
+  function geocode(q) {
+    if (geoCache[q]) return Promise.resolve(geoCache[q]);
+    return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q))
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        var v = res && res[0] ? [parseFloat(res[0].lat), parseFloat(res[0].lon)] : null;
+        geoCache[q] = v;
+        return v;
+      }).catch(function () { return null; });
+  }
+  function showScaleMap(it) {
+    var eq = it.earthquake || {};
+    var hypo = eq.hypocenter || {};
+    layer.clearLayers();
+    markers = {};
+    var bounds = [];
+    if (hypo.latitude && hypo.latitude !== -200) {
+      var sc = scaleInfo(eq.maxScale);
+      L.circleMarker([hypo.latitude, hypo.longitude], {
+        radius: 14, color: "#fff", weight: 3, fillColor: sc[1], fillOpacity: 0.9
+      }).addTo(layer);
+      bounds.push([hypo.latitude, hypo.longitude]);
+    }
+    var points = (it.points || []).slice(0, 40);
+    var chain = Promise.resolve();
+    points.forEach(function (p) {
+      chain = chain.then(function () {
+        return geocode(p.pref + p.addr).then(function (latlng) {
+          if (!latlng) return;
+          var info = scaleInfo(p.scale);
+          L.marker(latlng, {
+            icon: L.divIcon({
+              className: "scale-pin",
+              html: '<span style="background:' + info[1] + '">' + info[0] + "</span>",
+              iconSize: [30, 30], iconAnchor: [15, 15]
+            })
+          }).addTo(layer);
+          bounds.push(latlng);
+          if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
+        });
+      });
+    });
+    if (bounds.length) map.flyTo(bounds[0], Math.max(map.getZoom(), 7));
   }
 
   function renderTsunami(items, quakes) {

@@ -97,3 +97,8 @@ main{flex:1;display:flex;min-height:0}
 .detail-points{font-size:13px;line-height:1.9;color:#d6dbe1}
 .detail-points .sc{display:inline-block;min-width:64px;font-weight:800;color:#fff;border-radius:6px;text-align:center;padding:1px 6px;margin-right:8px;font-size:12px}
 .detail-note{font-size:11px;color:#8b929a;margin-top:16px;line-height:1.7}
+
+.detail-map-btn{display:block;width:100%;margin-top:18px;background:#c0392b;color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.detail-map-btn:active{transform:scale(.98)}
+.scale-pin{background:none;border:0}
+.scale-pin span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.4)}

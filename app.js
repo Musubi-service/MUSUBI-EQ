@@ -154,7 +154,12 @@
         return v;
       }).catch(function () { return null; });
   }
+  document.getElementById("mapBack").addEventListener("click", function () {
+    document.getElementById("mapWrap").hidden = true;
+  });
   function showScaleMap(it) {
+    document.getElementById("mapWrap").hidden = false;
+    setTimeout(function () { map.invalidateSize(); }, 50);
     var eq = it.earthquake || {};
     var hypo = eq.hypocenter || {};
     layer.clearLayers();
@@ -255,36 +260,6 @@
     });
   }
   document.getElementById("refreshBtn").addEventListener("click", load);
-  (function () {
-    var divider = document.getElementById("divider");
-    var mapEl = document.getElementById("map");
-    var sideEl = document.getElementById("sidebar");
-    var mainEl = document.querySelector("main");
-    var dragging = false;
-    function apply(clientX, clientY) {
-      var rect = mainEl.getBoundingClientRect();
-      if (window.innerWidth <= 760) {
-        var h = Math.min(Math.max(clientY - rect.top, 140), rect.height - 140);
-        mapEl.style.flex = "0 0 " + h + "px";
-        sideEl.style.flex = "1 1 auto";
-      } else {
-        var w = Math.min(Math.max(rect.right - clientX, 220), rect.width - 260);
-        sideEl.style.flex = "0 0 " + w + "px";
-        sideEl.style.width = w + "px";
-      }
-      map.invalidateSize();
-    }
-    divider.addEventListener("pointerdown", function (e) {
-      dragging = true;
-      divider.setPointerCapture(e.pointerId);
-      e.preventDefault();
-    });
-    divider.addEventListener("pointermove", function (e) {
-      if (dragging) apply(e.clientX, e.clientY);
-    });
-    divider.addEventListener("pointerup", function () { dragging = false; map.invalidateSize(); });
-    divider.addEventListener("pointercancel", function () { dragging = false; });
-  })();
   load();
   setInterval(load, 1000);
 })();

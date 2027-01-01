@@ -24,6 +24,13 @@
   var tsunamiBox = document.getElementById("tsunamiBox");
   var tsunamiList = document.getElementById("tsunamiList");
   var selectedId = null;
+  var lastFetch = null;
+  function tickAge() {
+    if (!lastFetch) { updatedEl.textContent = "読み込み中…"; return; }
+    var sec = Math.floor((Date.now() - lastFetch) / 1000);
+    updatedEl.textContent = sec === 0 ? "今の情報（1秒ごと更新）" : sec + "秒前の情報（1秒ごと更新）";
+  }
+  setInterval(tickAge, 250);
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -135,13 +142,13 @@
     Promise.all([q, t]).then(function (res) {
       renderQuakes(res[0]);
       renderTsunami(res[1], res[0]);
-      var now = new Date();
-      updatedEl.textContent = "更新 " + now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0") + ":" + String(now.getSeconds()).padStart(2, "0");
+      lastFetch = Date.now();
+      tickAge();
     }).catch(function () {
       listEl.innerHTML = '<p class="loading">情報を取得できませんでした。少し待って再読み込みしてください。</p>';
     });
   }
   document.getElementById("refreshBtn").addEventListener("click", load);
   load();
-  setInterval(load, 30000);
+  setInterval(load, 1000);
 })();

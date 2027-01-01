@@ -41,7 +41,7 @@ main{flex:1;display:flex;min-height:0}
   main{flex-direction:column}
   #map{flex:0 0 46vh}
   #sidebar{width:auto;flex:1;border-left:0;border-top:1px solid #4a5057}
-  .updated{display:none}
+  .updated{font-size:11px}
 }
 /* bottom tab bar + 9-dot launcher */
 .tabbar{display:none}

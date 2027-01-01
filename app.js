@@ -86,6 +86,7 @@
         card.classList.add("selected");
         var mk = markers[it.id];
         if (mk) { map.flyTo(mk.getLatLng(), Math.max(map.getZoom(), 7)); }
+        showDetail(it);
       });
       listEl.appendChild(card);
 
@@ -98,6 +99,44 @@
         markers[it.id] = mk;
       }
     });
+  }
+
+  var detailOverlay = document.getElementById("detailOverlay");
+  var detailBody = document.getElementById("detailBody");
+  document.getElementById("detailClose").addEventListener("click", function () { detailOverlay.hidden = true; });
+  detailOverlay.addEventListener("click", function (e) { if (e.target === detailOverlay) detailOverlay.hidden = true; });
+  function showDetail(it) {
+    var eq = it.earthquake || {};
+    var hypo = eq.hypocenter || {};
+    var sc = scaleInfo(eq.maxScale);
+    var tsunami = TSUNAMI[eq.domesticTsunami] || "津波の心配なし";
+    var byScale = {};
+    (it.points || []).forEach(function (p) {
+      (byScale[p.scale] = byScale[p.scale] || []).push(p.pref + p.addr);
+    });
+    var scales = Object.keys(byScale).map(Number).sort(function (x, y) { return y - x; });
+    var pointsHtml = scales.length ? scales.map(function (v) {
+      var info = scaleInfo(v);
+      return '<div><span class="sc" style="background:' + info[1] + '">震度' + info[0] + "</span>" +
+        byScale[v].map(esc).join("、") + "</div>";
+    }).join("") : "<div>観測点情報なし</div>";
+    var comment = it.comments && it.comments.freeFormComment ? esc(it.comments.freeFormComment) : "";
+    detailBody.innerHTML =
+      '<div class="detail-kicker">EARTHQUAKE INFORMATION</div>' +
+      '<div class="detail-title">' + esc(hypo.name || "震源不明") + "</div>" +
+      '<div class="detail-time">' + fmtTime(eq.time) + " 発生</div>" +
+      '<div class="detail-grid">' +
+      '<div class="detail-cell"><small>最大震度</small><strong>' + sc[0] + "</strong></div>" +
+      '<div class="detail-cell"><small>マグニチュード</small><strong>' + (hypo.magnitude > 0 ? "M" + hypo.magnitude : "不明") + "</strong></div>" +
+      '<div class="detail-cell"><small>震源の深さ</small><strong>' + (hypo.depth >= 0 ? (hypo.depth === 0 ? "ごく浅い" : hypo.depth + "km") : "不明") + "</strong></div>" +
+      '<div class="detail-cell"><small>津波</small><strong>' + esc(tsunami) + "</strong></div>" +
+      '<div class="detail-cell"><small>震源位置</small><strong>' + (hypo.latitude && hypo.latitude !== -200 ? hypo.latitude + ", " + hypo.longitude : "不明") + "</strong></div>" +
+      '<div class="detail-cell"><small>発表</small><strong>' + esc((it.issue && it.issue.source) || "気象庁") + "</strong></div>" +
+      "</div>" +
+      '<div class="detail-sec"><h3>各地の震度</h3><div class="detail-points">' + pointsHtml + "</div></div>" +
+      (comment ? '<div class="detail-sec"><h3>コメント</h3><div class="detail-points">' + comment + "</div></div>" : "") +
+      '<p class="detail-note">データ：P2P地震情報（気象庁発表）。正式な情報は気象庁・自治体の発表を確認してください。</p>';
+    detailOverlay.hidden = false;
   }
 
   function renderTsunami(items, quakes) {

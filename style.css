@@ -69,3 +69,4 @@ main{flex:1;display:flex;min-height:0}
 @media(min-width:641px){.launch-panel{left:auto;right:24px;width:360px}}
 
 .leaflet-tile{filter:grayscale(1) brightness(.82) contrast(1.05)}
+#map .leaflet-tile-pane img{filter:grayscale(1) brightness(.85) contrast(1.05) !important}

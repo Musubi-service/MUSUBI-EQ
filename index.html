@@ -40,30 +40,8 @@
   </aside>
 </main>
 
-<nav class="tabbar launcher-bar" aria-label="メニュー">
-  <a href="https://musubi-service.github.io/MUSUBI/" aria-label="トップ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg><span>トップ</span></a>
-  <button class="launch-btn" id="launchBtn" aria-label="サービス一覧を開く" aria-expanded="false">
-    <span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>サービス</span>
-  </button>
-  <a href="https://musubi-service.github.io/MUSUBI/about.html" aria-label="について"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1" fill="currentColor" stroke="none"/></svg><span>について</span></a>
-</nav>
-<div class="launch-panel" id="launchPanel" hidden>
-  <p class="launch-title">MUSUBI サービス</p>
-  <div class="launch-grid">
-    <a class="launch-tile" href="https://musubi-service.github.io/MUSUBI-City/"><span class="launch-mark" style="background:#57a773">C</span><span>City</span></a>
-    <a class="launch-tile" href="https://musubi-service.github.io/MUSUCord/"><span class="launch-mark" style="background:#2e6b52">M</span><span>MUSUCord</span></a>
-    <a class="launch-tile" href="https://musubi-service.github.io/MUSUBI-Train/"><span class="launch-mark" style="background:#e67e22">T</span><span>Train</span></a>
-    <a class="launch-tile" href="https://musubi-service.github.io/MUSUBI-EQ/"><span class="launch-mark" style="background:#5a6169">EQ</span><span>EQ</span></a>
-    <a class="launch-tile" href="https://musubi-service.github.io/MUSUBI/news.html"><span class="launch-mark" style="background:#111111">N</span><span>お知らせ</span></a>
-    <a class="launch-tile" href="https://musubi-service.github.io/MUSUBI/about.html"><span class="launch-mark" style="background:#57a773">i</span><span>について</span></a>
-    <a class="launch-tile" href="https://musubi-service.github.io/MUSUBI/"><span class="launch-mark" style="background:#17352b">⌂</span><span>トップ</span></a>
-  </div>
-</div>
-<script>
-(function(){var b=document.getElementById('launchBtn'),p=document.getElementById('launchPanel');
-b.onclick=function(e){e.stopPropagation();var open=p.hidden;p.hidden=!open;b.setAttribute('aria-expanded',open);};
-document.addEventListener('click',function(e){if(!p.hidden&&!p.contains(e.target)){p.hidden=true;b.setAttribute('aria-expanded','false');}});})();
-</script>
+
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="app.js"></script>
 </body>

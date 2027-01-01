@@ -50,7 +50,21 @@
     return Number(m[2]) + "月" + Number(m[3]) + "日 " + m[4] + ":" + m[5];
   }
 
-  function renderQuakes(items) {
+  function dedupe(items) {
+    var seen = {};
+    var out = [];
+    (items || []).forEach(function (it) {
+      var eq = it.earthquake || {};
+      var hypo = eq.hypocenter || {};
+      var key = (eq.time || "") + "|" + (hypo.name || "");
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(it);
+    });
+    return out;
+  }
+  function renderQuakes(rawItems) {
+    var items = dedupe(rawItems);
     if (!scaleMapMode) { layer.clearLayers(); markers = {}; }
     listEl.innerHTML = "";
     if (!items.length) {

@@ -85,7 +85,7 @@
         document.querySelectorAll(".eq-card").forEach(function (c) { c.classList.remove("selected"); });
         card.classList.add("selected");
         var mk = markers[it.id];
-        if (mk) { map.flyTo(mk.getLatLng(), Math.max(map.getZoom(), 7)); mk.openPopup(); }
+        if (mk) { map.flyTo(mk.getLatLng(), Math.max(map.getZoom(), 7)); }
       });
       listEl.appendChild(card);
 
@@ -93,16 +93,9 @@
         var radius = 8 + (eq.maxScale || 10) / 4;
         var mk = L.circleMarker([hypo.latitude, hypo.longitude], {
           radius: radius, color: "#fff", weight: 2, fillColor: sc[1], fillOpacity: 0.85
-        }).bindPopup(
-          "<strong>" + esc(hypo.name || "震源不明") + "</strong><br>" +
-          fmtTime(eq.time) + " 発生<br>最大震度 " + sc[0] +
-          (hypo.magnitude > 0 ? "／M" + hypo.magnitude : "") +
-          (hypo.depth >= 0 ? "<br>深さ " + (hypo.depth === 0 ? "ごく浅い" : hypo.depth + "km") : "") +
-          (tsunami ? "<br><strong>" + esc(tsunami) + "</strong>" : "<br>津波の心配なし")
-        );
+        });
         mk.addTo(layer);
         markers[it.id] = mk;
-        if (idx === 0 && !selectedId) mk.openPopup();
       }
     });
   }
@@ -173,6 +166,36 @@
     });
   }
   document.getElementById("refreshBtn").addEventListener("click", load);
+  (function () {
+    var divider = document.getElementById("divider");
+    var mapEl = document.getElementById("map");
+    var sideEl = document.getElementById("sidebar");
+    var mainEl = document.querySelector("main");
+    var dragging = false;
+    function apply(clientX, clientY) {
+      var rect = mainEl.getBoundingClientRect();
+      if (window.innerWidth <= 760) {
+        var h = Math.min(Math.max(clientY - rect.top, 140), rect.height - 140);
+        mapEl.style.flex = "0 0 " + h + "px";
+        sideEl.style.flex = "1 1 auto";
+      } else {
+        var w = Math.min(Math.max(rect.right - clientX, 220), rect.width - 260);
+        sideEl.style.flex = "0 0 " + w + "px";
+        sideEl.style.width = w + "px";
+      }
+      map.invalidateSize();
+    }
+    divider.addEventListener("pointerdown", function (e) {
+      dragging = true;
+      divider.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    divider.addEventListener("pointermove", function (e) {
+      if (dragging) apply(e.clientX, e.clientY);
+    });
+    divider.addEventListener("pointerup", function () { dragging = false; map.invalidateSize(); });
+    divider.addEventListener("pointercancel", function () { dragging = false; });
+  })();
   load();
   setInterval(load, 1000);
 })();

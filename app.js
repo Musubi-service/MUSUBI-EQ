@@ -1,0 +1,147 @@
+(function () {
+  var SCALE = {
+    10: ["1", "#6b7f8e"], 20: ["2", "#4a7fa5"], 30: ["3", "#3d9970"],
+    40: ["4", "#c9a227"], 45: ["5弱", "#e67e22"], 50: ["5強", "#d35400"],
+    55: ["6弱", "#c0392b"], 60: ["6強", "#922b21"], 70: ["7", "#6c1a5e"]
+  };
+  var TSUNAMI = {
+    None: null, Unknown: null,
+    Checking: "津波の有無を調査中",
+    NonEffective: "若干の海面変動（津波予報）",
+    Watch: "津波注意報",
+    Warning: "津波警報"
+  };
+  var map = L.map("map", { zoomControl: true }).setView([37.5, 138.5], 5);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+    maxZoom: 18
+  }).addTo(map);
+  var layer = L.layerGroup().addTo(map);
+  var markers = {};
+  var listEl = document.getElementById("eqList");
+  var updatedEl = document.getElementById("updated");
+  var bannerEl = document.getElementById("tsunamiBanner");
+  var tsunamiBox = document.getElementById("tsunamiBox");
+  var tsunamiList = document.getElementById("tsunamiList");
+  var selectedId = null;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function scaleInfo(v) { return SCALE[v] || ["-", "#6b7f8e"]; }
+  function fmtTime(t) {
+    if (!t) return "";
+    var m = String(t).match(/(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2})/);
+    if (!m) return t;
+    return Number(m[2]) + "月" + Number(m[3]) + "日 " + m[4] + ":" + m[5];
+  }
+
+  function renderQuakes(items) {
+    layer.clearLayers();
+    markers = {};
+    listEl.innerHTML = "";
+    if (!items.length) {
+      listEl.innerHTML = '<p class="loading">地震情報はありません。</p>';
+      return;
+    }
+    items.forEach(function (it, idx) {
+      var eq = it.earthquake || {};
+      var hypo = eq.hypocenter || {};
+      var sc = scaleInfo(eq.maxScale);
+      var tsunami = TSUNAMI[eq.domesticTsunami];
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "eq-card" + (it.id === selectedId ? " selected" : "");
+      var points = (it.points || []).slice().sort(function (a, b) { return b.scale - a.scale; }).slice(0, 6);
+      var pointsHtml = points.length
+        ? '<div class="eq-points">' + points.map(function (p) {
+            return esc(p.pref) + esc(p.addr) + " 震度" + scaleInfo(p.scale)[0];
+          }).join("／") + "</div>"
+        : "";
+      card.innerHTML =
+        '<div class="eq-top"><div class="scale-badge" style="background:' + sc[1] + '"><small>最大震度</small>' + sc[0] + "</div>" +
+        '<div><div class="eq-place">' + esc(hypo.name || "震源不明") + "</div>" +
+        '<div class="eq-time">' + fmtTime(eq.time) + " 発生</div></div></div>" +
+        '<div class="eq-meta">' +
+        (hypo.magnitude > 0 ? "<span>M" + hypo.magnitude + "</span>" : "") +
+        (hypo.depth >= 0 ? "<span>深さ " + (hypo.depth === 0 ? "ごく浅い" : hypo.depth + "km") + "</span>" : "") +
+        (tsunami ? '<span class="warn">' + esc(tsunami) + "</span>" : "<span>津波の心配なし</span>") +
+        "</div>" + pointsHtml;
+      card.addEventListener("click", function () {
+        selectedId = it.id;
+        document.querySelectorAll(".eq-card").forEach(function (c) { c.classList.remove("selected"); });
+        card.classList.add("selected");
+        var mk = markers[it.id];
+        if (mk) { map.flyTo(mk.getLatLng(), Math.max(map.getZoom(), 7)); mk.openPopup(); }
+      });
+      listEl.appendChild(card);
+
+      if (hypo.latitude && hypo.longitude && hypo.latitude !== -200) {
+        var radius = 8 + (eq.maxScale || 10) / 4;
+        var mk = L.circleMarker([hypo.latitude, hypo.longitude], {
+          radius: radius, color: "#fff", weight: 2, fillColor: sc[1], fillOpacity: 0.85
+        }).bindPopup(
+          "<strong>" + esc(hypo.name || "震源不明") + "</strong><br>" +
+          fmtTime(eq.time) + " 発生<br>最大震度 " + sc[0] +
+          (hypo.magnitude > 0 ? "／M" + hypo.magnitude : "") +
+          (hypo.depth >= 0 ? "<br>深さ " + (hypo.depth === 0 ? "ごく浅い" : hypo.depth + "km") : "") +
+          (tsunami ? "<br><strong>" + esc(tsunami) + "</strong>" : "<br>津波の心配なし")
+        );
+        mk.addTo(layer);
+        markers[it.id] = mk;
+        if (idx === 0 && !selectedId) mk.openPopup();
+      }
+    });
+  }
+
+  function renderTsunami(items, quakes) {
+    var warnings = [];
+    (items || []).forEach(function (it) {
+      (it.areas || []).forEach(function (a) {
+        if (a.grade && a.grade !== "Unknown") {
+          warnings.push({ name: a.name, grade: a.grade, time: it.issue && it.issue.time });
+        }
+      });
+    });
+    var gradeLabel = { Watch: "津波注意報", Warning: "津波警報", MajorWarning: "大津波警報" };
+    var active = warnings.filter(function (w) { return gradeLabel[w.grade]; });
+    var quakeWarn = (quakes || []).some(function (q) {
+      var t = q.earthquake && q.earthquake.domesticTsunami;
+      return t === "Watch" || t === "Warning";
+    });
+    if (active.length) {
+      bannerEl.hidden = false;
+      bannerEl.textContent = "⚠ " + active.map(function (w) { return w.name + "に" + gradeLabel[w.grade]; }).join("、") + "が発表されています";
+      tsunamiBox.hidden = false;
+      tsunamiList.innerHTML = active.map(function (w) {
+        return '<div class="tsunami-item"><strong>' + esc(w.name) + "</strong>：" + gradeLabel[w.grade] +
+          (w.time ? "<br><small>" + fmtTime(w.time) + " 発表</small>" : "") + "</div>";
+      }).join("");
+    } else if (quakeWarn) {
+      bannerEl.hidden = false;
+      bannerEl.textContent = "⚠ 津波注意報・警報が発表されています。海岸から離れてください";
+      tsunamiBox.hidden = true;
+    } else {
+      bannerEl.hidden = true;
+      tsunamiBox.hidden = true;
+    }
+  }
+
+  function load() {
+    var q = fetch("https://api.p2pquake.net/v2/history?codes=551&limit=20").then(function (r) { return r.json(); });
+    var t = fetch("https://api.p2pquake.net/v2/history?codes=552&limit=5").then(function (r) { return r.json(); }).catch(function () { return []; });
+    Promise.all([q, t]).then(function (res) {
+      renderQuakes(res[0]);
+      renderTsunami(res[1], res[0]);
+      var now = new Date();
+      updatedEl.textContent = "更新 " + now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0") + ":" + String(now.getSeconds()).padStart(2, "0");
+    }).catch(function () {
+      listEl.innerHTML = '<p class="loading">情報を取得できませんでした。少し待って再読み込みしてください。</p>';
+    });
+  }
+  document.getElementById("refreshBtn").addEventListener("click", load);
+  load();
+  setInterval(load, 30000);
+})();

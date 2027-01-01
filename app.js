@@ -25,6 +25,7 @@
   var tsunamiBox = document.getElementById("tsunamiBox");
   var tsunamiList = document.getElementById("tsunamiList");
   var selectedId = null;
+  var scaleMapMode = false;
   var lastFetch = null;
   function tickAge() {
     if (!lastFetch) { updatedEl.textContent = "読み込み中…"; return; }
@@ -50,8 +51,7 @@
   }
 
   function renderQuakes(items) {
-    layer.clearLayers();
-    markers = {};
+    if (!scaleMapMode) { layer.clearLayers(); markers = {}; }
     listEl.innerHTML = "";
     if (!items.length) {
       listEl.innerHTML = '<p class="loading">地震情報はありません。</p>';
@@ -90,7 +90,7 @@
       });
       listEl.appendChild(card);
 
-      if (hypo.latitude && hypo.longitude && hypo.latitude !== -200) {
+      if (!scaleMapMode && hypo.latitude && hypo.latitude !== -200) {
         var radius = 8 + (eq.maxScale || 10) / 4;
         var mk = L.circleMarker([hypo.latitude, hypo.longitude], {
           radius: radius, color: "#fff", weight: 2, fillColor: sc[1], fillOpacity: 0.85
@@ -155,9 +155,11 @@
       }).catch(function () { return null; });
   }
   document.getElementById("mapBack").addEventListener("click", function () {
+    scaleMapMode = false;
     document.getElementById("mapWrap").hidden = true;
   });
   function showScaleMap(it) {
+    scaleMapMode = true;
     document.getElementById("mapWrap").hidden = false;
     setTimeout(function () { map.invalidateSize(); }, 50);
     var eq = it.earthquake || {};

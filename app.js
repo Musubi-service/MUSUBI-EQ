@@ -56,7 +56,7 @@
     (items || []).forEach(function (it) {
       var eq = it.earthquake || {};
       var hypo = eq.hypocenter || {};
-      var key = (eq.time || "") + "|" + (hypo.name || "");
+      var key = eq.time || it.id;
       if (seen[key]) return;
       seen[key] = true;
       out.push(it);

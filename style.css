@@ -102,3 +102,9 @@ main{flex:1;display:flex;min-height:0}
 .detail-map-btn:active{transform:scale(.98)}
 .scale-pin{background:none;border:0}
 .scale-pin span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+#divider{flex:0 0 18px}
+#divider::after{width:7px;height:64px}
+@media(max-width:760px){
+  #divider{flex:0 0 34px}
+  #divider::after{width:84px;height:8px}
+}
